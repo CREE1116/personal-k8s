@@ -1,0 +1,33 @@
+# ArgoCD Application - Database
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bulletin-board-database
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/CREE1116/personal-k8s.git
+    targetRevision: main
+    path: database
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+
+  syncPolicy:
+    # automated:
+    #   prune: false  # DB는 데이터 보호를 위해 자동 삭제 비활성화
+    #   selfHeal: true
+    #   allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

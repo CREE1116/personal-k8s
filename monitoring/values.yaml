@@ -1,0 +1,163 @@
+# Prometheus Stack - 2노드 환경 최적화 설정
+# 설치: helm install prometheus prometheus-community/kube-prometheus-stack -n monitoring -f my-values.yaml
+
+# ===== Prometheus 설정 =====
+prometheus:
+  enabled: true
+  
+  prometheusSpec:
+    replicas: 1
+    
+    resources:
+      requests:
+        memory: 256Mi
+        cpu: 100m
+      limits:
+        memory: 512Mi
+        cpu: 500m
+    
+    retention: 7d
+    retentionSize: "5GB"
+    
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+    
+    # 애플리케이션 메트릭 수집 설정
+    additionalScrapeConfigs:
+      - job_name: 'bulletin-board-backend'
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names:
+                - default
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            action: keep
+            regex: backend
+        metrics_path: '/metrics'
+        scrape_interval: 15s
+  
+  service:
+    type: NodePort
+    nodePort: 30090
+
+# ===== Grafana 설정 =====
+grafana:
+  enabled: true
+  
+  adminUser: admin
+  adminPassword: admin123!@#
+  
+  resources:
+    requests:
+      memory: 128Mi
+      cpu: 50m
+    limits:
+      memory: 256Mi
+      cpu: 200m
+  
+  service:
+    type: NodePort
+    nodePort: 30300
+  
+  persistence:
+    enabled: true
+    size: 5Gi
+  
+  defaultDashboardsEnabled: true
+  defaultDashboardsTimezone: Asia/Seoul
+  
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: ALL
+    datasources:
+      enabled: true
+      defaultDatasourceEnabled: true
+
+# ===== Alertmanager 설정 =====
+alertmanager:
+  enabled: true
+  
+  alertmanagerSpec:
+    replicas: 1
+    resources:
+      requests:
+        memory: 64Mi
+        cpu: 25m
+      limits:
+        memory: 128Mi
+        cpu: 100m
+  
+  service:
+    type: NodePort
+    nodePort: 30903
+
+# ===== Node Exporter =====
+nodeExporter:
+  enabled: true
+
+# ===== Kube State Metrics =====
+kubeStateMetrics:
+  enabled: true
+
+# ===== Prometheus Operator =====
+prometheusOperator:
+  enabled: true
+  resources:
+    requests:
+      memory: 64Mi
+      cpu: 25m
+    limits:
+      memory: 128Mi
+      cpu: 100m
+
+# ===== 컴포넌트 비활성화 (소규모 환경) =====
+kubeControllerManager:
+  enabled: false
+
+kubeScheduler:
+  enabled: false
+
+kubeProxy:
+  enabled: false
+
+kubeEtcd:
+  enabled: false
+
+# ===== 기본 알림 규칙 =====
+defaultRules:
+  create: true
+  rules:
+    alertmanager: true
+    etcd: false
+    configReloaders: true
+    general: true
+    k8sContainerCpuUsageSecondsTotal: true
+    k8sContainerMemoryCache: true
+    k8sContainerMemoryRss: true
+    k8sContainerResource: true
+    k8sPodOwner: true
+    kubeApiserverAvailability: true
+    kubeControllerManager: false
+    kubelet: true
+    kubeProxy: false
+    kubePrometheusGeneral: true
+    kubePrometheusNodeRecording: true
+    kubernetesApps: true
+    kubernetesResources: true
+    kubernetesStorage: true
+    kubernetesSystem: true
+    kubeSchedulerAlerting: false
+    kubeStateMetrics: true
+    network: true
+    node: true
+    nodeExporterAlerting: true
+    nodeExporterRecording: true
+    prometheus: true
+    prometheusOperator: true

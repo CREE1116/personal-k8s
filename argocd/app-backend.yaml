@@ -1,0 +1,34 @@
+# ArgoCD Application - Backend
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bulletin-board-backend
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/CREE1116/personal-k8s.git
+    targetRevision: main
+    path: backend
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+
+  syncPolicy:
+    # automated:
+    #   prune: true
+    #   selfHeal: true
+    #   allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

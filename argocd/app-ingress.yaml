@@ -1,0 +1,28 @@
+# ArgoCD Application - Ingress
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: bulletin-board-ingress
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/CREE1116/personal-k8s.git
+    targetRevision: main
+    path: ingress
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+
+  syncPolicy:
+    # automated:
+    #   prune: true
+    #   selfHeal: true
+    #   allowEmpty: false
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true

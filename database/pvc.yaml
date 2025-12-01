@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pv-claim  # 이 이름을 기억하세요 (Deployment에서 씁니다)
+  labels:
+    app: postgres-db
+spec:
+  accessModes:
+    - ReadWriteOnce      # 하나의 노드에서만 쓰기 가능 (DB용으로 적합)
+  resources:
+    requests:
+      storage: 1Gi       # 1기가바이트 요청 (프로젝트용으로 충분)

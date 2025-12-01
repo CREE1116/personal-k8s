@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: postgres-pv-volume
+  labels:
+    type: local
+spec:
+  storageClassName: ""
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: "/mnt/data/postgres"
+  # ▼▼▼ [추가할 부분] 이 PVC 하고만 연결해라! ▼▼▼
+  claimRef:
+    name: postgres-pv-claim  # 우리가 만든 PVC 이름
+    namespace: default       # (기본 네임스페이스라면 default)
